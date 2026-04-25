@@ -1,1862 +1,497 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LUXE — Premium Store</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap"
-        rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <style>
-        :root {
-            --gold: #d4af37;
-            /* Metallic Champagne Gold */
-            --gold-light: #f3e5ab;
-            --gold-dim: #8a7322;
-            --black: #050505;
-            /* Deep rich black */
-            --dark: #0a0a0a;
-            --dark2: #121212;
-            --dark3: #1a1a1a;
-            --white: #faf9f6;
-            /* Off-white / Pearl */
-            --gray: #888880;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background: var(--black);
-            color: var(--white);
-            font-family: 'Outfit', sans-serif;
-            overflow-x: hidden;
-            width: 100%;
-        }
-
-        /* PRELOADER */
-        #preloader {
-            position: fixed;
-            inset: 0;
-            background: var(--black);
-            z-index: 99999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
-        }
-
-        .preloader-brand {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 42px;
-            font-weight: 300;
-            color: var(--gold);
-            letter-spacing: 15px;
-            margin-bottom: 20px;
-            animation: pulseText 2s infinite alternate;
-        }
-
-        .preloader-line {
-            width: 0;
-            height: 1px;
-            background: var(--gold);
-            animation: loadLine 1.5s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-        }
-
-        @keyframes pulseText {
-            from {
-                opacity: 0.5;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes loadLine {
-            0% {
-                width: 0;
-            }
-
-            100% {
-                width: 120px;
-            }
-        }
-
-        /* TOAST NOTIFICATION */
-        #toast-container {
-            position: fixed;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            z-index: 1000;
-        }
-
-        .toast {
-            background: rgba(10, 10, 10, 0.85);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            color: var(--white);
-            padding: 16px 32px;
-            font-size: 11px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 300;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .toast::before {
-            content: '✓';
-            color: var(--gold);
-            font-size: 14px;
-        }
-
-        /* NAV (Slim & Professional) */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            padding: 12px 80px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(5, 5, 5, 0.95);
-            backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
-            transition: padding 0.4s ease, background 0.4s ease;
-        }
-
-        nav.scrolled {
-            padding: 6px 80px;
-            background: rgba(5, 5, 5, 0.98);
-        }
-
-        .nav-logo {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 24px;
-            font-weight: 400;
-            letter-spacing: 10px;
-            color: var(--white);
-            text-transform: uppercase;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 40px;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: rgba(250, 249, 246, 0.7);
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 300;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            transition: color 0.4s;
-            position: relative;
-        }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: var(--gold);
-            transform: scaleX(0);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            transform-origin: right;
-        }
-
-        .nav-links a:hover {
-            color: var(--gold);
-        }
-
-        .nav-links a:hover::after {
-            transform: scaleX(1);
-            transform-origin: left;
-        }
-
-        .nav-actions {
-            display: flex;
-            gap: 30px;
-            align-items: center;
-        }
-
-        .nav-icon {
-            color: rgba(250, 249, 246, 0.8);
-            font-size: 18px;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-
-        .nav-icon:hover {
-            color: var(--gold);
-        }
-
-        .nav-cart {
-            background: transparent;
-            color: var(--white);
-            padding: 8px 0;
-            font-size: 11px;
-            font-weight: 300;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            border: none;
-            border-bottom: 1px solid var(--gold);
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .nav-cart:hover {
-            color: var(--gold);
-        }
-
-        /* THREE JS CANVAS */
-        #three-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-            opacity: 0.4;
-        }
-
-        /* HERO */
-        .hero {
-            position: relative;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-            z-index: 1;
-            padding-top: 60px;
-        }
-
-        .hero-content {
-            padding: 0 80px;
-            max-width: 800px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .hero-tag {
-            font-size: 10px;
-            letter-spacing: 6px;
-            text-transform: uppercase;
-            color: var(--gold);
-            font-weight: 300;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 40px;
-            opacity: 0;
-            animation: fadeUp 1.2s 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .hero-tag::before {
-            content: '';
-            width: 50px;
-            height: 1px;
-            background: var(--gold);
-        }
-
-        .hero-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(70px, 9vw, 120px);
-            font-weight: 300;
-            line-height: 0.9;
-            letter-spacing: -1px;
-            margin-bottom: 40px;
-            opacity: 0;
-            animation: fadeUp 1.2s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .hero-title em {
-            font-style: italic;
-            color: var(--gold);
-            font-weight: 400;
-        }
-
-        .hero-sub {
-            font-size: 16px;
-            font-weight: 200;
-            line-height: 1.8;
-            color: rgba(250, 249, 246, 0.6);
-            max-width: 450px;
-            margin-bottom: 60px;
-            opacity: 0;
-            animation: fadeUp 1.2s 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .hero-actions {
-            display: flex;
-            gap: 30px;
-            align-items: center;
-            opacity: 0;
-            animation: fadeUp 1.2s 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .btn-primary {
-            background: var(--gold);
-            color: var(--black);
-            padding: 20px 48px;
-            border: 1px solid var(--gold);
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 400;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            transition: background 0.4s ease, color 0.4s ease, transform 0.2s ease-out;
-        }
-
-        .btn-primary:hover {
-            background: transparent;
-            color: var(--gold);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--white);
-            padding: 20px 48px;
-            border: 1px solid rgba(250, 249, 246, 0.2);
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 300;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            transition: border-color 0.4s ease, background 0.4s ease, color 0.4s ease, transform 0.2s ease-out;
-        }
-
-        .btn-outline:hover {
-            border-color: var(--white);
-            background: var(--white);
-            color: var(--black);
-        }
-
-        .hero-image-wrap {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 48%;
-            z-index: 1;
-            overflow: hidden;
-            border-radius: 300px 0 0 300px;
-            opacity: 0;
-            animation: fadeIn 2s 0.4s forwards;
-        }
-
-        .hero-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transform: scale(1.05);
-            transition: transform 10s ease;
-        }
-
-        .hero-image-wrap:hover .hero-image {
-            transform: scale(1.0);
-        }
-
-        .hero-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to right, rgba(5, 5, 5, 0.95) 0%, rgba(5, 5, 5, 0.1) 40%, transparent 100%);
-        }
-
-        .scroll-hint {
-            position: absolute;
-            bottom: 40px;
-            left: 80px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            color: rgba(250, 249, 246, 0.4);
-            font-size: 9px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            z-index: 2;
-            animation: fadeIn 2s 1.5s both;
-        }
-
-        .scroll-line {
-            width: 1px;
-            height: 80px;
-            background: linear-gradient(to bottom, var(--gold), transparent);
-            animation: scrollPulse 2.5s infinite;
-        }
-
-        /* MARQUEE */
-        .marquee-section {
-            padding: 24px 0;
-            overflow: hidden;
-            background: var(--dark);
-            position: relative;
-            z-index: 2;
-            border-top: 1px solid rgba(212, 175, 55, 0.1);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
-        }
-
-        .marquee-track {
-            display: flex;
-            gap: 100px;
-            white-space: nowrap;
-            animation: marquee 30s linear infinite;
-        }
-
-        .marquee-item {
-            font-size: 10px;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            color: rgba(250, 249, 246, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 100px;
-        }
-
-        .marquee-dot {
-            color: var(--gold);
-            font-size: 8px;
-        }
-
-        /* HERITAGE SECTION */
-        .heritage {
-            padding: 120px 80px;
-            background: var(--black);
-            position: relative;
-            z-index: 2;
-            display: flex;
-            align-items: center;
-            gap: 80px;
-        }
-
-        .heritage-content {
-            flex: 1;
-        }
-
-        .heritage-label {
-            font-size: 10px;
-            letter-spacing: 6px;
-            color: var(--gold);
-            text-transform: uppercase;
-            margin-bottom: 20px;
-        }
-
-        .heritage-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 55px;
-            font-weight: 300;
-            line-height: 1.1;
-            margin-bottom: 30px;
-        }
-
-        .heritage-title em {
-            font-style: italic;
-            color: var(--gold);
-        }
-
-        .heritage-text {
-            font-size: 15px;
-            font-weight: 200;
-            color: rgba(250, 249, 246, 0.6);
-            line-height: 1.9;
-            margin-bottom: 30px;
-        }
-
-        .heritage-image {
-            flex: 1;
-            position: relative;
-            height: 500px;
-            overflow: hidden;
-            border: 1px solid rgba(212, 175, 55, 0.2);
-        }
-
-        .heritage-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: grayscale(50%) contrast(1.1);
-            transition: transform 2s ease;
-        }
-
-        .heritage-image:hover img {
-            transform: scale(1.05);
-            filter: grayscale(0%) contrast(1.1);
-        }
-
-        /* CATEGORIES (Main Grid that was cutting) */
-        .section {
-            position: relative;
-            z-index: 2;
-            padding: 150px 80px;
-        }
-
-        .categories {
-            background: var(--dark);
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 80px;
-        }
-
-        .section-label {
-            font-size: 10px;
-            letter-spacing: 6px;
-            color: var(--gold);
-            text-transform: uppercase;
-            font-weight: 300;
-            margin-bottom: 20px;
-        }
-
-        .section-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(45px, 6vw, 72px);
-            font-weight: 300;
-            line-height: 1;
-        }
-
-        .section-title em {
-            font-style: italic;
-            color: var(--gold);
-        }
-
-        .view-all {
-            font-size: 11px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: var(--white);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            border-bottom: 1px solid var(--gold);
-            padding-bottom: 5px;
-            transition: all 0.3s;
-        }
-
-        .view-all:hover {
-            gap: 25px;
-            color: var(--gold);
-        }
-
-        .view-all::after {
-            content: '→';
-            font-family: sans-serif;
-        }
-
-        .cat-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            grid-template-rows: 450px 350px;
-            gap: 20px;
-        }
-
-        .cat-card {
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-            background: var(--black);
-        }
-
-        .cat-card:first-child {
-            grid-row: 1 / 3;
-        }
-
-        .cat-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-            filter: brightness(0.7) contrast(1.1);
-        }
-
-        .cat-card:hover img {
-            transform: scale(1.05);
-            filter: brightness(0.9) contrast(1.1);
-        }
-
-        .cat-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(5, 5, 5, 0.9) 0%, transparent 50%);
-            transition: background 0.4s;
-        }
-
-        .cat-info {
-            position: absolute;
-            bottom: 40px;
-            left: 40px;
-            right: 40px;
-        }
-
-        .cat-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 36px;
-            font-weight: 300;
-            margin-bottom: 10px;
-            color: var(--white);
-        }
-
-        .cat-count {
-            font-size: 10px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: rgba(250, 249, 246, 0.5);
-        }
-
-        .cat-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 20px;
-            font-size: 10px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: var(--gold);
-            opacity: 0;
-            transform: translateY(15px);
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .cat-card:hover .cat-btn {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* FEATURED PRODUCTS */
-        .products {
-            background: var(--black);
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 40px;
-            margin-top: 80px;
-        }
-
-        .product-card {
-            cursor: pointer;
-            position: relative;
-        }
-
-        .product-img-wrap {
-            position: relative;
-            overflow: hidden;
-            aspect-ratio: 3/4;
-            background: var(--dark);
-            margin-bottom: 25px;
-        }
-
-        .product-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            filter: brightness(0.9);
-        }
-
-        .product-card:hover .product-img-wrap img {
-            transform: scale(1.05);
-            filter: brightness(1);
-        }
-
-        .product-badge {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: var(--white);
-            color: var(--black);
-            font-size: 9px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            padding: 6px 14px;
-            font-weight: 500;
-        }
-
-        .product-actions {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 20px;
-            transform: translateY(100%);
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            gap: 10px;
-            background: linear-gradient(to top, rgba(5, 5, 5, 0.9), transparent);
-        }
-
-        .product-card:hover .product-actions {
-            transform: translateY(0);
-        }
-
-        .act-btn {
-            flex: 1;
-            padding: 16px;
-            border: none;
-            cursor: pointer;
-            font-size: 10px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 400;
-            transition: all 0.3s ease-out;
-        }
-
-        .act-btn.primary {
-            background: var(--gold);
-            color: var(--black);
-        }
-
-        .act-btn.primary:hover {
-            background: var(--white);
-        }
-
-        .act-btn.secondary {
-            background: rgba(250, 249, 246, 0.1);
-            backdrop-filter: blur(5px);
-            color: var(--white);
-            flex: 0 0 48px;
-        }
-
-        .act-btn.secondary:hover {
-            background: var(--gold);
-            color: var(--black);
-        }
-
-        .product-brand {
-            font-size: 10px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: rgba(250, 249, 246, 0.4);
-            margin-bottom: 8px;
-            font-weight: 300;
-        }
-
-        .product-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 24px;
-            font-weight: 300;
-            margin-bottom: 12px;
-            line-height: 1.2;
-        }
-
-        .product-price {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .price-current {
-            font-size: 18px;
-            color: var(--gold);
-            font-family: 'Outfit', sans-serif;
-            font-weight: 300;
-        }
-
-        /* PREMIUM BANNER */
-        .banner {
-            position: relative;
-            overflow: hidden;
-            min-height: 700px;
-            display: flex;
-            align-items: center;
-            background: var(--dark);
-            z-index: 2;
-            padding: 0 80px;
-        }
-
-        .banner-bg {
-            position: absolute;
-            inset: 0;
-        }
-
-        .banner-bg img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.4) grayscale(20%);
-        }
-
-        .banner-content {
-            position: relative;
-            z-index: 2;
-            max-width: 650px;
-        }
-
-        .banner-tag {
-            font-size: 10px;
-            letter-spacing: 6px;
-            color: var(--gold);
-            text-transform: uppercase;
-            margin-bottom: 30px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .banner-tag::before {
-            content: '';
-            width: 30px;
-            height: 1px;
-            background: var(--gold);
-        }
-
-        .banner-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(55px, 7vw, 90px);
-            font-weight: 300;
-            line-height: 0.9;
-            margin-bottom: 40px;
-        }
-
-        .banner-title em {
-            font-style: italic;
-            color: var(--gold);
-            font-weight: 400;
-        }
-
-        .banner-text {
-            font-size: 16px;
-            font-weight: 200;
-            color: rgba(250, 249, 246, 0.7);
-            line-height: 1.8;
-            margin-bottom: 50px;
-        }
-
-        .banner-right {
-            position: absolute;
-            right: 100px;
-            bottom: 100px;
-            text-align: right;
-        }
-
-        .discount-ring {
-            width: 160px;
-            height: 160px;
-            border: 1px dashed rgba(212, 175, 55, 0.4);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin-left: auto;
-            animation: spin 30s linear infinite;
-        }
-
-        .discount-ring-inner {
-            animation: spin 30s linear infinite reverse;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .discount-num {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 50px;
-            color: var(--gold);
-            line-height: 1;
-            font-weight: 300;
-        }
-
-        .discount-off {
-            font-size: 10px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: var(--white);
-            margin-top: 5px;
-        }
-
-        /* INTERACTIVE CATALOG */
-        .catalog {
-            background: var(--black);
-        }
-
-        .catalog-container {
-            display: flex;
-            gap: 80px;
-            align-items: stretch;
-            margin-top: 60px;
-        }
-
-        .catalog-image-wrapper {
-            flex: 1.2;
-            height: 650px;
-            overflow: hidden;
-            position: relative;
-            background: var(--dark);
-            border: 1px solid rgba(212, 175, 55, 0.1);
-        }
-
-        .catalog-image-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: opacity 0.5s ease, transform 10s ease;
-        }
-
-        .catalog-image-wrapper:hover img {
-            transform: scale(1.05);
-        }
-
-        .catalog-list {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .catalog-item {
-            padding: 35px 0;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
-            cursor: pointer;
-            transition: all 0.4s;
-            position: relative;
-        }
-
-        .catalog-item:last-child {
-            border-bottom: none;
-        }
-
-        .catalog-item::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -1px;
-            width: 0;
-            height: 1px;
-            background: var(--gold);
-            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .catalog-item:hover::before,
-        .catalog-item.active::before {
-            width: 100%;
-        }
-
-        .cat-num {
-            font-size: 11px;
-            color: rgba(250, 249, 246, 0.3);
-            margin-bottom: 10px;
-            display: block;
-            letter-spacing: 3px;
-            transition: color 0.4s;
-        }
-
-        .catalog-item:hover .cat-num,
-        .catalog-item.active .cat-num {
-            color: var(--gold);
-        }
-
-        .cat-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 38px;
-            font-weight: 300;
-            color: rgba(250, 249, 246, 0.5);
-            transition: color 0.4s, transform 0.4s;
-        }
-
-        .cat-desc {
-            font-size: 14px;
-            font-weight: 200;
-            color: rgba(250, 249, 246, 0.5);
-            line-height: 1.7;
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transition: all 0.5s ease;
-        }
-
-        .catalog-item:hover .cat-title,
-        .catalog-item.active .cat-title {
-            color: var(--white);
-            transform: translateX(10px);
-        }
-
-        /* YAHAN FIX KIYA HAI = max-height: 80px tha pehle, jo ab bada diya gaya hai */
-        .catalog-item:hover .cat-desc,
-        .catalog-item.active .cat-desc {
-            max-height: 250px; /* Ab mobile me badi line bhi nahi kategi */
-            opacity: 1;
-            margin-top: 15px;
-            transform: translateX(10px);
-        }
-
-        /* NEWSLETTER */
-        .newsletter {
-            background: var(--dark);
-            display: flex;
-            gap: 100px;
-            align-items: center;
-            border-top: 1px solid rgba(212, 175, 55, 0.1);
-        }
-
-        .newsletter-left {
-            flex: 1;
-        }
-
-        .newsletter-right {
-            flex: 1;
-        }
-
-        .nl-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 55px;
-            font-weight: 300;
-            line-height: 1.1;
-            margin: 20px 0;
-        }
-
-        .nl-title em {
-            font-style: italic;
-            color: var(--gold);
-        }
-
-        .nl-form {
-            display: flex;
-            gap: 0;
-            margin-top: 40px;
-        }
-
-        .nl-input {
-            flex: 1;
-            padding: 22px 30px;
-            background: var(--black);
-            border: 1px solid rgba(250, 249, 246, 0.1);
-            border-right: none;
-            color: var(--white);
-            font-size: 14px;
-            font-family: 'Outfit', sans-serif;
-            outline: none;
-            transition: border-color 0.4s;
-            font-weight: 200;
-            min-width: 0;
-        }
-
-        .nl-input:focus {
-            border-color: var(--gold);
-        }
-
-        .nl-btn {
-            background: var(--gold);
-            color: var(--black);
-            padding: 22px 40px;
-            border: 1px solid var(--gold);
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 400;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            transition: all 0.3s;
-            flex-shrink: 0;
-        }
-
-        .nl-btn:hover {
-            background: var(--black);
-            color: var(--gold);
-        }
-
-        /* FOOTER */
-        footer {
-            padding: 100px 80px 40px;
-            background: var(--black);
-            border-top: 1px solid rgba(212, 175, 55, 0.1);
-            position: relative;
-            z-index: 2;
-        }
-
-        .footer-top {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 80px;
-            margin-bottom: 80px;
-        }
-
-        .footer-brand {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 40px;
-            font-weight: 400;
-            color: var(--white);
-            letter-spacing: 12px;
-            margin-bottom: 25px;
-        }
-
-        .footer-desc {
-            font-size: 15px;
-            font-weight: 200;
-            line-height: 1.9;
-            color: rgba(250, 249, 246, 0.5);
-            max-width: 320px;
-        }
-
-        .footer-col-title {
-            font-size: 10px;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 35px;
-            font-weight: 400;
-        }
-
-        .footer-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .footer-links a {
-            color: rgba(250, 249, 246, 0.5);
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 200;
-            transition: all 0.3s;
-            letter-spacing: 1px;
-        }
-
-        .footer-links a:hover {
-            color: var(--white);
-            padding-left: 5px;
-        }
-
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid rgba(250, 249, 246, 0.05);
-            padding-top: 40px;
-        }
-
-        .footer-copy {
-            font-size: 12px;
-            color: rgba(250, 249, 246, 0.3);
-            font-weight: 200;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 30px;
-        }
-
-        .social-link {
-            color: rgba(250, 249, 246, 0.5);
-            font-size: 12px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-
-        .social-link:hover {
-            color: var(--gold);
-        }
-
-        /* ANIMATIONS */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        @keyframes marquee {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-        }
-
-        @keyframes scrollPulse {
-            0%, 100% { opacity: 0.2; transform: scaleY(1); transform-origin: top; }
-            50% { opacity: 1; transform: scaleY(1.5); transform-origin: top; }
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-15px); }
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(50px);
-            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-        .reveal-delay-1 { transition-delay: 0.15s; }
-        .reveal-delay-2 { transition-delay: 0.3s; }
-        .reveal-delay-3 { transition-delay: 0.45s; }
-
-        .floating-badge {
-            position: absolute;
-            right: 10%;
-            top: 25%;
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: rgba(10, 10, 10, 0.4);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            z-index: 3;
-            opacity: 0;
-            animation: float 5s ease-in-out infinite, fadeIn 2s 1.5s forwards;
-        }
-
-        .fb-text1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 32px;
-            color: var(--gold);
-            line-height: 1;
-        }
-
-        .fb-text2 {
-            font-size: 9px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--white);
-            text-align: center;
-            margin-top: 8px;
-        }
-
-
-        /* =========================================
-           ULTIMATE MOBILE RESPONSIVE FIX
-           ========================================= */
-        
-        @media (max-width: 1024px) {
-            nav { padding: 12px 40px; }
-            nav.scrolled { padding: 6px 40px; }
-            .hero-content { padding: 0 40px; }
-            .section { padding: 100px 40px; }
-            
-            .heritage { padding: 100px 40px; flex-direction: column; gap: 50px; }
-            .heritage-image { height: 450px; width: 100%; }
-            
-            /* Tablet Catalog Grid Safe Format */
-            .cat-grid { 
-                grid-template-columns: 1fr 1fr; 
-                grid-template-rows: auto;
-            }
-            .cat-card, .cat-card:first-child { 
-                grid-column: span 1;
-                grid-row: auto; 
-                height: 400px;
-            }
-            .cat-card:first-child { 
-                grid-column: 1 / 3; 
-            }
-            
-            .products-grid { grid-template-columns: repeat(2, 1fr); gap: 30px; }
-            
-            .banner { padding: 0 40px; min-height: 600px; }
-            .banner-right { right: 40px; bottom: 40px; }
-            
-            .catalog-container { flex-direction: column; gap: 40px; }
-            .catalog-image-wrapper { height: 500px; width: 100%; flex: none; }
-            
-            .newsletter { flex-direction: column; gap: 50px; padding: 80px 40px; text-align: center; }
-            .nl-title { font-size: 45px; }
-            
-            footer { padding: 80px 40px 40px; }
-            .footer-top { grid-template-columns: repeat(2, 1fr); gap: 50px; }
-        }
-
-        @media (max-width: 768px) {
-            nav { padding: 15px 20px; }
-            nav.scrolled { padding: 10px 20px; }
-            .nav-links { display: none; } 
-            
-            .hero { padding-top: 80px; align-items: center; justify-content: center; }
-            .hero-content { padding: 0 20px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-            .hero-tag { justify-content: center; }
-            .hero-tag::before { display: none; }
-            .hero-title { font-size: clamp(45px, 12vw, 65px); }
-            .hero-sub { max-width: 100%; }
-            .hero-image-wrap { width: 100%; border-radius: 0; opacity: 0.3 !important; z-index: 0; }
-            .hero-overlay { background: linear-gradient(to top, rgba(5,5,5,1) 5%, transparent 100%); }
-            .hero-actions { flex-direction: column; width: 100%; gap: 15px; }
-            .hero-actions button { width: 100%; }
-            .floating-badge { display: none; }
-            .scroll-hint { left: 50%; transform: translateX(-50%); bottom: 20px; }
-            
-            .section { padding: 80px 20px; }
-            .heritage { padding: 80px 20px; text-align: center; }
-            .heritage-title { font-size: 38px; }
-            
-            /* Section Header Formatting fixed for overlapping */
-            .section-header { flex-direction: column; align-items: flex-start; gap: 20px; margin-bottom: 40px; }
-            .section-title { font-size: 38px; }
-            
-            /* 100% Fixed Categories grid issue - using Flex layout so overlapping is impossible */
-            .cat-grid { 
-                display: flex; 
-                flex-direction: column; 
-                gap: 20px; 
-            }
-            .cat-card, .cat-card:first-child { 
-                width: 100%;
-                height: 380px !important; 
-            }
-            .cat-name { font-size: 28px; }
-            .cat-info { bottom: 25px; left: 25px; right: 25px; }
-            
-            .products-grid { grid-template-columns: 1fr; margin-top: 40px; }
-            .product-img-wrap { aspect-ratio: 4/5; }
-            
-            .banner { padding: 80px 20px; min-height: auto; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-            .banner-tag { justify-content: center; }
-            .banner-tag::before { display: none; }
-            .banner-title { font-size: 45px; }
-            .banner-right { position: relative; right: auto; bottom: auto; margin-top: 40px; }
-            .discount-ring { margin: 0 auto; width: 120px; height: 120px; }
-            .discount-num { font-size: 35px; }
-            
-            /* Interactive catalog container fix */
-            .catalog-container { margin-top: 30px; gap: 30px; }
-            .catalog-image-wrapper { height: 400px; border-radius: 5px; }
-            .cat-title { font-size: 26px; }
-            
-            .newsletter { padding: 60px 20px; }
-            .nl-form { flex-direction: column; gap: 15px; width: 100%; }
-            .nl-input { width: 100%; border: 1px solid rgba(250, 249, 246, 0.1); border-right: 1px solid rgba(250, 249, 246, 0.1); text-align: center; }
-            .nl-btn { width: 100%; }
-            
-            footer { padding: 60px 20px 30px; }
-            .footer-top { grid-template-columns: 1fr; text-align: center; gap: 40px; }
-            .footer-desc { margin: 0 auto; }
-            .social-links { justify-content: center; margin-top: 15px; }
-            .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Accountrust | Boutique UK Accounting Outsourcing | MTD · FRS 102 · GDPR</title>
+  <meta name="description" content="ISO 27001 & GDPR certified shadow partner for UK accountancy practices. Scale your firm with ACCA/CA teams, secure infrastructure, and direct access. Claim your 10-hour free trial.">
+  
+  <!-- Modern Sans-Serif Font Stack -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #0A0C12;
+      --bg-darker: #05070A;
+      --pure-white: #FFFFFF;
+      --off-white: #F8FAFE;
+      --accent: #00E59B;
+      --accent-hover: #00C786;
+      --accent-glow: rgba(0, 229, 155, 0.08);
+      --text-main: #111827;
+      --text-soft: #4B5565;
+      --text-muted: #6B7280;
+      --border-light: #E9EDF2;
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --radius-card: 28px;
+      --radius-sm: 18px;
+      --shadow-sm: 0 12px 30px -12px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 25px 40px -12px rgba(0, 0, 0, 0.15);
+      --transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--pure-white);
+      color: var(--text-main);
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ========== HEADER (STICKY, BLUR) ========== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-light);
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-mark {
+      background: var(--accent);
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0A0C12;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .dropdown {
+      position: relative;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: 2rem;
+      left: -1.2rem;
+      background: var(--pure-white);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      min-width: 240px;
+      padding: 0.75rem 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.2s;
+      border: 1px solid var(--border-light);
+      z-index: 200;
+    }
+    .dropdown:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      top: 2.5rem;
+    }
+    .dropdown-menu a {
+      display: block;
+      padding: 0.6rem 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      color: #0A0C12;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 229, 155, 0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .btn-outline-dark {
+      border-color: rgba(255,255,255,0.25);
+      color: white;
+    }
+    .section {
+      padding: 6rem 0;
+    }
+    .section-dark {
+      background: var(--bg-dark);
+      color: white;
+    }
+    .section-offwhite {
+      background: var(--off-white);
+    }
+    .badge {
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      display: inline-block;
+      margin-bottom: 1rem;
+      letter-spacing: 0.2px;
+    }
+    h1 {
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      align-items: center;
+      margin-top: 2.5rem;
+    }
+    .trust-badge {
+      background: rgba(255,255,255,0.05);
+      border-radius: 100px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 500;
+      font-size: 0.85rem;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: white;
+      backdrop-filter: blur(2px);
+    }
+    .service-card {
+      background: var(--pure-white);
+      border-radius: var(--radius-card);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+    .icon-lg {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+    }
+    .testimonial-card {
+      background: var(--pure-white);
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .footer {
+      background: var(--bg-darker);
+      color: #9CA3AF;
+      padding: 4rem 0 2rem;
+      border-top: 1px solid var(--border-dark);
+    }
+    @media (max-width: 992px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; gap: 2rem; }
+      .nav-links { display: none; }
+      .mobile-menu { display: block; }
+    }
+    .engine-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .engine-gallery img {
+      border-radius: 24px;
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+    @media (max-width: 1024px) { .team-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 640px) { .team-grid { grid-template-columns: 1fr; } }
+    .pillar-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-dark);
+      border-radius: 28px;
+      padding: 2rem;
+    }
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .step {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .contact-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: white;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .form-side, .cal-side {
+      padding: 3rem;
+    }
+    .form-side { background: white; }
+    .cal-side { background: var(--off-white); }
+    input, textarea {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 18px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 1rem;
+      font-family: inherit;
+      background: white;
+    }
+    .price-card {
+      text-align: left;
+      position: relative;
+    }
+    .price-tag {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+  </style>
 </head>
+<body>
 
-<body> 
-    <!-- PRELOADER -->
-    <div id="preloader">
-        <div class="preloader-brand">LUXE</div>
-        <div class="preloader-line"></div>
-    </div> 
-    
-    <!-- TOAST NOTIFICATION CONTAINER -->
-    <div id="toast-container"></div> 
-    <canvas id="three-canvas"></canvas> 
-    
-    <!-- NAV -->
-    <nav id="navbar">
-        <div class="nav-logo">LUXE</div>
-        <ul class="nav-links">
-            <li><a href="#">Collections</a></li>
-            <li><a href="#">The Edit</a></li>
-            <li><a href="#">Heritage</a></li>
-            <li><a href="#">Bespoke</a></li>
-        </ul>
-        <div class="nav-actions"> 
-            <span class="nav-icon" style="font-size:11px; letter-spacing:3px; font-weight:300;">SEARCH</span> 
-            <button class="nav-cart">Cart (<span id="cart-count">0</span>)</button> 
+<header class="site-header">
+  <div class="container nav-wrapper">
+    <div class="logo">
+      <div class="logo-mark">A</div> Accountrust
+    </div>
+    <div class="nav-links">
+      <div class="dropdown">
+        <a href="#">Services ▾</a>
+        <div class="dropdown-menu">
+          <a href="#service-bookkeeping">📘 Bookkeeping</a>
+          <a href="#service-vat">📑 VAT Returns (MTD)</a>
+          <a href="#service-yearend">📂 Year-End Accounts (FRS 102)</a>
+          <a href="#service-payroll">💰 Payroll & PAYE</a>
+          <a href="#service-selfassessment">🧾 Self Assessment</a>
         </div>
-    </nav> 
-    
-    <!-- HERO -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-tag">Maison Luxe 2026</div>
-            <h1 class="hero-title"> The Art Of<br><em>Refinement</em> </h1>
-            <p class="hero-sub">Discover an uncompromising curation of high fashion and timeless aesthetics. For those
-                who demand extraordinary craftsmanship.</p>
-            <div class="hero-actions"> 
-                <button class="btn-primary magnetic-btn">Discover Collection</button> 
-                <button class="btn-outline magnetic-btn">The Campaign</button> 
-            </div>
-        </div>
-        <div class="hero-image-wrap"> 
-            <img class="hero-image"
-                src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1200&auto=format&fit=crop"
-                alt="High Fashion" />
-            <div class="hero-overlay"></div>
-        </div>
-        <div class="floating-badge"> 
-            <span class="fb-text1">A.W</span> 
-            <span class="fb-text2">Autumn<br>Winter</span>
-        </div>
-        <div class="scroll-hint">
-            <div class="scroll-line"></div> Scroll
-        </div>
-    </section> 
-    
-    <!-- MARQUEE -->
-    <div class="marquee-section">
-        <div class="marquee-track">
-            <div class="marquee-item">Haute Couture <span class="marquee-dot">◆</span> Global Shipping <span
-                    class="marquee-dot">◆</span> Bespoke Tailoring <span class="marquee-dot">◆</span> Sustainable Luxury
-                <span class="marquee-dot">◆</span> Haute Couture <span class="marquee-dot">◆</span> Global Shipping
-                <span class="marquee-dot">◆</span> Bespoke Tailoring</div>
-            <div class="marquee-item">Haute Couture <span class="marquee-dot">◆</span> Global Shipping <span
-                    class="marquee-dot">◆</span> Bespoke Tailoring <span class="marquee-dot">◆</span> Sustainable Luxury
-                <span class="marquee-dot">◆</span> Haute Couture <span class="marquee-dot">◆</span> Global Shipping
-                <span class="marquee-dot">◆</span> Bespoke Tailoring</div>
-        </div>
-    </div> 
-    
-    <!-- HERITAGE SECTION -->
-    <section class="heritage section reveal">
-        <div class="heritage-content">
-            <div class="heritage-label">The Maison</div>
-            <h2 class="heritage-title">A Legacy of <em>Excellence</em></h2>
-            <p class="heritage-text">Since our inception, LUXE has been synonymous with visionary design and impeccable
-                tailoring. Every piece is a testament to the artisans who dedicate their lives to the pursuit of
-                absolute perfection. We don't just create fashion; we weave history.</p> 
-            <button class="btn-outline magnetic-btn">Read Our Story</button>
-        </div>
-        <div class="heritage-image"> 
-            <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=1000&auto=format&fit=crop"
-                alt="Atelier Craftsmanship"> 
-        </div>
-    </section> 
-    
-    <!-- CATEGORIES -->
-    <section class="categories section">
-        <div class="section-header reveal">
-            <div>
-                <div class="section-label">The Archives</div>
-                <h2 class="section-title">Curated <em>Elegance</em></h2>
-            </div> <a href="#" class="view-all">Explore All Categories</a>
-        </div>
-        <div class="cat-grid">
-            <div class="cat-card reveal"> 
-                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop"
-                    alt="Women" />
-                <div class="cat-overlay"></div>
-                <div class="cat-info">
-                    <div class="cat-name">Women's Edit</div>
-                    <div class="cat-count">142 Masterpieces</div>
-                    <div class="cat-btn">Discover →</div>
-                </div>
-            </div>
-            <div class="cat-card reveal reveal-delay-1"> 
-                <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?q=80&w=800&auto=format&fit=crop"
-                    alt="Men" />
-                <div class="cat-overlay"></div>
-                <div class="cat-info">
-                    <div class="cat-name">Men's Tailoring</div>
-                    <div class="cat-count">98 Pieces</div>
-                    <div class="cat-btn">Discover →</div>
-                </div>
-            </div>
-            <div class="cat-card reveal reveal-delay-2"> 
-                <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=800&auto=format&fit=crop"
-                    alt="Accessories" />
-                <div class="cat-overlay"></div>
-                <div class="cat-info">
-                    <div class="cat-name">Leather Goods</div>
-                    <div class="cat-count">76 Items</div>
-                    <div class="cat-btn">Discover →</div>
-                </div>
-            </div>
-            <div class="cat-card reveal reveal-delay-3"> 
-                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop"
-                    alt="Footwear" />
-                <div class="cat-overlay"></div>
-                <div class="cat-info">
-                    <div class="cat-name">Footwear</div>
-                    <div class="cat-count">54 Styles</div>
-                    <div class="cat-btn">Discover →</div>
-                </div>
-            </div>
-        </div>
-    </section> 
-    
-    <!-- FEATURED PRODUCTS -->
-    <section class="products section">
-        <div class="section-header reveal">
-            <div>
-                <div class="section-label">Icons of the season</div>
-                <h2 class="section-title">Signature <em>Pieces</em></h2>
-            </div> <a href="#" class="view-all">View Lookbook</a>
-        </div>
-        <div class="products-grid">
-            <div class="product-card reveal">
-                <div class="product-img-wrap"> <span class="product-badge">New</span> 
-                    <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=600&auto=format&fit=crop"
-                        alt="Dress" />
-                    <div class="product-actions"> 
-                        <button class="act-btn primary magnetic-btn add-to-bag">Add to Bag</button> 
-                        <button class="act-btn secondary magnetic-btn">+</button> 
-                    </div>
-                </div>
-                <div class="product-info">
-                    <div class="product-brand">Maison Luxe</div>
-                    <div class="product-name">Silk Evening Gown</div>
-                    <div class="product-price"><span class="price-current">$1,480</span></div>
-                </div>
-            </div>
-            <div class="product-card reveal reveal-delay-1">
-                <div class="product-img-wrap"> 
-                    <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=600&auto=format&fit=crop"
-                        alt="Coat" />
-                    <div class="product-actions"> 
-                        <button class="act-btn primary magnetic-btn add-to-bag">Add to Bag</button> 
-                        <button class="act-btn secondary magnetic-btn">+</button> 
-                    </div>
-                </div>
-                <div class="product-info">
-                    <div class="product-brand">Atelier</div>
-                    <div class="product-name">Cashmere Overcoat</div>
-                    <div class="product-price"><span class="price-current">$2,195</span></div>
-                </div>
-            </div>
-            <div class="product-card reveal reveal-delay-2">
-                <div class="product-img-wrap"> 
-                    <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=600&auto=format&fit=crop"
-                        alt="Bag" />
-                    <div class="product-actions"> 
-                        <button class="act-btn primary magnetic-btn add-to-bag">Add to Bag</button> 
-                        <button class="act-btn secondary magnetic-btn">+</button> 
-                    </div>
-                </div>
-                <div class="product-info">
-                    <div class="product-brand">Heritage Co.</div>
-                    <div class="product-name">Monogram Tote</div>
-                    <div class="product-price"><span class="price-current">$920</span></div>
-                </div>
-            </div>
-            <div class="product-card reveal reveal-delay-3">
-                <div class="product-img-wrap"> <span class="product-badge">Exclusive</span> 
-                    <!-- THE PERFECT PERFUME IMAGE FIXED HERE -->
-                    <img src="https://images.unsplash.com/photo-1523282121307-a3ba2e8e9cd0?q=80&w=600&auto=format&fit=crop"
-                        alt="Perfume" />
-                    <div class="product-actions"> 
-                        <button class="act-btn primary magnetic-btn add-to-bag">Add to Bag</button> 
-                        <button class="act-btn secondary magnetic-btn">+</button> 
-                    </div>
-                </div>
-                <div class="product-info">
-                    <div class="product-brand">Parfum Noir</div>
-                    <div class="product-name">Oud & Saffron Elixir</div>
-                    <div class="product-price"><span class="price-current">$380</span></div>
-                </div>
-            </div>
-        </div>
-    </section> 
-    
-    <!-- PREMIUM BANNER -->
-    <section class="banner section">
-        <div class="banner-bg"> 
-            <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=1600&auto=format&fit=crop"
-                alt="Boutique" /> 
-        </div>
-        <div class="banner-content reveal">
-            <div class="banner-tag">Private Invitation</div>
-            <h2 class="banner-title">The Private<br><em>Sale</em></h2>
-            <p class="banner-text">Gain exclusive access to our archived collections and seasonal masterpieces before
-                they open to the public.</p> 
-            <button class="btn-primary magnetic-btn">Enter The Archive</button>
-        </div>
-        <div class="banner-right reveal">
-            <div class="discount-ring">
-                <div class="discount-ring-inner"> 
-                    <span class="discount-num">VIP</span> 
-                    <span class="discount-off">Access</span> 
-                </div>
-            </div>
-        </div>
-    </section> 
-    
-    <!-- INTERACTIVE CATALOG -->
-    <section class="catalog section">
-        <div class="section-header reveal">
-            <div>
-                <div class="section-label">Editorial Lookbook</div>
-                <h2 class="section-title">The <em>Collections</em></h2>
-            </div> <a href="#" class="view-all">View Full Catalog</a>
-        </div>
-        <div class="catalog-container reveal">
-            <div class="catalog-image-wrapper"> 
-                <img id="catalog-img"
-                    src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1000&auto=format&fit=crop"
-                    alt="Lookbook Image"> 
-            </div>
-            <div class="catalog-list">
-                <div class="catalog-item active"
-                    data-image="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1000&auto=format&fit=crop">
-                    <span class="cat-num">01</span>
-                    <h3 class="cat-title">Midnight Bloom</h3>
-                    <p class="cat-desc">A deep dive into nocturnal elegance. Dark floral motifs paired with structural
-                        silhouettes for the modern visionary.</p>
-                </div>
-                <div class="catalog-item"
-                    data-image="https://images.unsplash.com/photo-1550614000-4b95d466f68c?q=80&w=1000&auto=format&fit=crop">
-                    <span class="cat-num">02</span>
-                    <h3 class="cat-title">Velvet Noir</h3>
-                    <p class="cat-desc">Classic aesthetics reimagined in rich, heavy velvet. Uncompromising comfort
-                        meets absolute luxury.</p>
-                </div>
-                <div class="catalog-item"
-                    data-image="https://images.unsplash.com/photo-1509631179647-0c7fa8c6c518?q=80&w=1000&auto=format&fit=crop">
-                    <span class="cat-num">03</span>
-                    <h3 class="cat-title">Aura Blanc</h3>
-                    <p class="cat-desc">Pure, structural, and uncompromised light. An exploration of minimalist
-                        tailoring and pristine fabrics.</p>
-                </div>
-                <div class="catalog-item"
-                    data-image="https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?q=80&w=1000&auto=format&fit=crop">
-                    <span class="cat-num">04</span>
-                    <h3 class="cat-title">Gilded Heritage</h3>
-                    <p class="cat-desc">Archival pieces touched by golden accents. A tribute to the timeless
-                        craftsmanship of our historic ateliers.</p>
-                </div>
-            </div>
-        </div>
-    </section> 
-    
-    <!-- NEWSLETTER -->
-    <section class="newsletter section">
-        <div class="newsletter-left reveal">
-            <div class="section-label">The Journal</div>
-            <h3 class="nl-title">Join The<br><em>Inner Circle</em></h3>
-            <p style="color:rgba(250,249,246,0.6); font-size:15px; font-weight:200; line-height:1.8; max-width: 400px;">
-                Receive priority access to limited editions, runway reports, and private events.</p>
-        </div>
-        <div class="newsletter-right reveal reveal-delay-1">
-            <div class="nl-form"> 
-                <input class="nl-input" type="email" placeholder="Enter your email address" /> 
-                <button class="nl-btn magnetic-btn">Subscribe</button> 
-            </div>
-        </div>
-    </section> 
-    
-    <!-- FOOTER -->
-    <footer>
-        <div class="footer-top">
-            <div>
-                <div class="footer-brand">LUXE</div>
-                <p class="footer-desc">Setting the global standard for modern luxury. Uncompromising quality, visionary
-                    design, and exceptional service.</p>
-            </div>
-            <div>
-                <div class="footer-col-title">Collections</div>
-                <ul class="footer-links">
-                    <li><a href="#">Ready to Wear</a></li>
-                    <li><a href="#">Leather Goods</a></li>
-                    <li><a href="#">Fine Jewelry</a></li>
-                    <li><a href="#">Fragrances</a></li>
-                </ul>
-            </div>
-            <div>
-                <div class="footer-col-title">The Maison</div>
-                <ul class="footer-links">
-                    <li><a href="#">Our Heritage</a></li>
-                    <li><a href="#">Craftsmanship</a></li>
-                    <li><a href="#">Sustainability</a></li>
-                    <li><a href="#">Careers</a></li>
-                </ul>
-            </div>
-            <div>
-                <div class="footer-col-title">Client Services</div>
-                <ul class="footer-links">
-                    <li><a href="#">Contact Concierge</a></li>
-                    <li><a href="#">Shipping & Returns</a></li>
-                    <li><a href="#">Care Guide</a></li>
-                    <li><a href="#">Bespoke Appointments</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p class="footer-copy">© 2026 LUXE PARIS. All rights reserved.</p>
-            <div class="social-links"> 
-                <a href="#" class="social-link">Instagram</a> 
-                <a href="#" class="social-link">Pinterest</a> 
-                <a href="#" class="social-link">Twitter</a> 
-            </div>
-        </div>
-    </footer>
-    <script>
-        window.addEventListener('load', () => {
-            const preloader = document.getElementById('preloader');
-            setTimeout(() => {
-                preloader.style.opacity = '0';
-                preloader.style.visibility = 'hidden';
-            }, 1600);
-        });
+      </div>
+      <a href="#about">About Us</a>
+      <a href="#security">Security & GDPR</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="btn-primary">Claim 10‑Hour Free Trial</a>
+    </div>
+  </div>
+</header>
 
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-        });
+<main>
+  <!-- Hero Section -->
+  <section style="padding: 6rem 0 4rem; background: var(--bg-dark); color: white;">
+    <div class="container" style="text-align: center;">
+      <span class="badge" style="background: rgba(0,229,155,0.15);">🇬🇧 Boutique Shadow Partner for UK Firms</span>
+      <h1>Scale Your UK Practice<br>Without the <span style="color: var(--accent);">Hiring Headaches</span></h1>
+      <p style="font-size: 1.2rem; max-width: 700px; margin: 1.5rem auto;">Dedicated ACCA/CA teams, GDPR-first infrastructure, and direct Slack access. Your seamless extension for MTD, FRS 102, and compliance.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="#contact" class="btn-primary" style="background: var(--accent); color:#0A0C12; padding: 0.9rem 2rem;">Start Your Free Trial →</a>
+        <a href="#pricing" style="border: 1px solid rgba(255,255,255,0.3); padding: 0.9rem 2rem; border-radius: 40px;">View Engagement Models</a>
+      </div>
+      <!-- Trust Badges (above the fold) -->
+      <div class="trust-row">
+        <span class="trust-badge">🔒 ISO 27001 Certified</span>
+        <span class="trust-badge">✅ UK GDPR Compliant</span>
+        <span class="trust-badge">🛡️ Cyber Essentials</span>
+        <span class="trust-badge">🔵 Xero • QuickBooks • Sage</span>
+        <span class="trust-badge">📎 Dext • Hubdoc</span>
+      </div>
+    </div>
+  </section>
 
-        const magneticBtns = document.querySelectorAll('.magnetic-btn');
-        magneticBtns.forEach(btn => {
-            btn.addEventListener('mousemove', function (e) {
-                const position = btn.getBoundingClientRect();
-                const x = e.pageX - position.left - position.width / 2;
-                const y = e.pageY - position.top - position.height / 2;
-                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
-            });
-            btn.addEventListener('mouseout', function (e) {
-                btn.style.transform = 'translate(0px, 0px)';
-            });
-        });
+  <!-- Boutique Shadow Partner 3-column (Ironclad, Direct Access, UK Experts) -->
+  <div class="container" style="margin-top: -2rem; position: relative; z-index: 3;">
+    <div class="grid-3" style="gap: 2rem;">
+      <div class="service-card"><div class="icon-lg">🛡️</div><h3>Ironclad Security</h3><p>Biometric office access, mobile-free floor, and ISO 27001 · GDPR-secure environment.</p></div>
+      <div class="service-card"><div class="icon-lg">💬</div><h3>Direct Access</h3><p>No helpdesk tickets – Slack/WhatsApp direct line to your dedicated UK account manager.</p></div>
+      <div class="service-card"><div class="icon-lg">🇬🇧</div><h3>UK Compliance Experts</h3><p>MTD, FRS 102, PAYE, Companies House filing – we speak your technical language.</p></div>
+    </div>
+  </div>
 
-        const cartBtns = document.querySelectorAll('.add-to-bag');
-        const toastContainer = document.getElementById('toast-container');
-        let cartCount = 0;
-        
-        function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.innerHTML = message;
-            toastContainer.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 100);
-            cartCount++;
-            document.getElementById('cart-count').innerText = cartCount;
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 400);
-            }, 3000);
-        }
+  <!-- Core Services 3x2 Grid (Learn More links) -->
+  <section class="section" id="services">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 3rem;"><span class="badge" style="background: var(--accent-glow);">Core Services</span><h2>Everything your practice needs,<br>handled to perfection.</h2></div>
+      <div class="grid-3">
+        <div class="service-card"><div class="icon-lg">📚</div><h3>Bookkeeping</h3><p>Transaction posting, bank rec, ledgers.</p><a href="#service-bookkeeping" style="color: var(--accent); font-weight: 600;">Learn more →</a></div>
+        <div class="service-card"><div class="icon-lg">📋</div><h3>VAT Returns (MTD)</h3><p>MTD-compliant, partial exemption, EC Sales.</p><a href="#service-vat" style="color: var(--accent); font-weight: 600;">Learn more →</a></div>
+        <div class="service-card"><div class="icon-lg">📁</div><h3>Year-End Accounts</h3><p>FRS 102, iXBRL tagging, Companies House.</p><a href="#service-yearend" style="color: var(--accent); font-weight: 600;">Learn more →</a></div>
+        <div class="service-card"><div class="icon-lg">💰</div><h3>Payroll & PAYE</h3><p>RTI, auto-enrolment, P60s, P11Ds.</p><a href="#service-payroll" style="color: var(--accent); font-weight: 600;">Learn more →</a></div>
+        <div class="service-card"><div class="icon-lg">🧾</div><h3>Self Assessment</h3><p>SA100–SA109, HMRC filing.</p><a href="#service-selfassessment" style="color: var(--accent); font-weight: 600;">Learn more →</a></div>
+        <div class="service-card"><div class="icon-lg">📈</div><h3>Management Accounts</h3><p>KPIs, cashflow forecasts, board‑ready packs.</p><a href="#contact" style="color: var(--accent); font-weight: 600;">Talk to us →</a></div>
+      </div>
+    </div>
+  </section>
 
-        cartBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                showToast('Added to your private bag');
-            });
-        });
+  <!-- Social Proof (Testimonial Carousel) -->
+  <section class="section-offwhite">
+    <div class="container"><div style="text-align:center"><span class="badge">Real feedback</span><h2>Hear from UK accountancy leaders</h2></div>
+    <div id="testimonialWidget" class="testimonial-card" style="max-width: 700px; margin: 2rem auto; background:white;">
+      <div id="testimonialText">“Accountrust seamlessly handled our VAT & year-end during peak season. The team’s UK compliance knowledge saved us from penalties.”</div>
+      <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;"><img src="https://randomuser.me/api/portraits/women/68.jpg" width="48" style="border-radius: 50%;"><div><strong>Sarah Hughes</strong><br>Hughes & Co, Manchester</div></div>
+      <div style="margin-top: 1rem;"><button onclick="nextTestimonial()" class="btn-primary" style="background:#EFF3F8; color:#111;">Next testimonial →</button></div>
+    </div>
+    </div>
+  </section>
+  <script>
+    const t = [
+      { text: "“The dedicated FTE model gave us capacity of 3 seniors at half the cost. Slack integration is instant.”", name: "James Carter", firm: "Carter Advisory, London", img:"https://randomuser.me/api/portraits/men/32.jpg"},
+      { text: "“FRS 102 year‑end accounts delivered with zero errors. Their indirect oversight workflow is transparent.”", name: "Priya Sharma", firm: "Sharma Taxation, Birmingham", img:"https://randomuser.me/api/portraits/women/44.jpg"},
+      { text: "“We use their block hours for payroll & CIS returns. MTD ready, always deadline driven.”", name: "David O'Brien", firm: "O'Brien Practice, Leeds", img:"https://randomuser.me/api/portraits/men/45.jpg"}
+    ];
+    let idx=0;
+    function nextTestimonial(){
+      idx = (idx+1)%t.length;
+      document.getElementById('testimonialText').innerText = t[idx].text;
+      const container = document.querySelector('#testimonialWidget div:last-child');
+      if(container) container.innerHTML = `<div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;"><img src="${t[idx].img}" width="48" style="border-radius: 50%;"><div><strong>${t[idx].name}</strong><br>${t[idx].firm}</div></div><div style="margin-top: 1rem;"><button onclick="nextTestimonial()" class="btn-primary" style="background:#EFF3F8; color:#111;">Next testimonial →</button></div>`;
+    }
+  </script>
 
-        const canvas = document.getElementById('three-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 5;
-        const particleCount = 2000;
-        const positions = new Float32Array(particleCount * 3);
-        
-        for (let i = 0; i < particleCount; i++) {
-            positions[i * 3] = (Math.random() - 0.5) * 20;
-            positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
-            positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
-        }
-        
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const mat = new THREE.PointsMaterial({
-            color: 0xd4af37,
-            size: 0.015,
-            transparent: true,
-            opacity: 0.6,
-        });
-        
-        const particles = new THREE.Points(geo, mat);
-        scene.add(particles);
-        
-        let mouseX = 0, mouseY = 0;
-        document.addEventListener('mousemove', e => {
-            mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
-            mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
-        });
-        
-        let time = 0;
-        function animate() {
-            requestAnimationFrame(animate);
-            time += 0.001;
-            particles.rotation.y = time * 0.1;
-            particles.rotation.x = time * 0.05;
-            camera.position.x += (mouseX - camera.position.x) * 0.02;
-            camera.position.y += (-mouseY - camera.position.y) * 0.02;
-            renderer.render(scene, camera);
-        }
-        animate();
-        
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+  <!-- About Us (Human Element + Leadership + Engine Room) -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="grid-2" style="align-items: center;">
+        <div><span class="badge">The Human Element</span><h2>Real professionals. Real security. Real partnership.</h2><p>Your work is handled by ACCA/CA professionals in an ISO-certified environment. Direct access, same-day queries, total confidentiality.</p>
+        <ul style="list-style: none; margin-top: 1.5rem;"><li>✓ 120+ qualified accountants</li><li>✓ 99.9% deadline adherence</li><li>✓ Dedicated account pods</li></ul></div>
+        <div><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format" style="border-radius: 32px; width:100%;" alt="Team collaboration"></div>
+      </div>
+      <div style="margin-top: 5rem;"><h3 style="text-align: center;">Our Core Values</h3><div class="grid-3" style="margin-top: 2rem;"><div><span style="font-size:2rem;">🎯</span><h4>Accuracy</h4><p>Triple‑review system before signoff</p></div><div><span style="font-size:2rem;">🔐</span><h4>Confidentiality</h4><p>NDA signed with every staff & client</p></div><div><span style="font-size:2rem;">📈</span><h4>Continuous Improvement</h4><p>Monthly CPD on UK tax updates</p></div></div></div>
+      <div style="margin-top: 5rem;"><h3>Leadership & key supervisors</h3><div class="team-grid"><div><img src="https://randomuser.me/api/portraits/men/11.jpg" style="border-radius: 24px;width:100%;"><h4>Rahul Mehta</h4><p>Director, FCA</p><span class="badge">ACCA Fellow</span></div><div><img src="https://randomuser.me/api/portraits/women/9.jpg" style="border-radius: 24px;width:100%;"><h4>Emma Clarkson</h4><p>UK Client Director</p><span class="badge">ACA, MBA</span></div><div><img src="https://randomuser.me/api/portraits/men/22.jpg" style="border-radius: 24px;width:100%;"><h4>Vikram Singh</h4><p>Head of Operations</p><span class="badge">CA, CPA</span></div><div><img src="https://randomuser.me/api/portraits/women/28.jpg" style="border-radius: 24px;width:100%;"><h4>Natasha Roy</h4><p>GDPR Compliance Lead</p><span class="badge">CIPP/E</span></div></div></div>
+      <div style="margin-top: 5rem;"><h3>The Engine Room: secure infrastructure</h3><div class="engine-gallery"><img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=600" alt="Biometric desks"><img src="https://images.unsplash.com/photo-1556761175-129418cb2dfe?w=600" alt="Dual monitors"><img src="https://images.unsplash.com/photo-1542744173-05336fcc7ad4?w=600" alt="Secure environment"></div></div>
+    </div>
+  </section>
 
-        const revealEls = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(e => {
-                if (e.isIntersecting) {
-                    e.target.classList.add('visible');
-                    observer.unobserve(e.target);
-                }
-            });
-        }, { threshold: 0.15 });
-        revealEls.forEach(el => observer.observe(el));
+  <!-- Individual service page templates (deep dive) -->
+  <div id="service-bookkeeping" class="section-offwhite" style="padding: 4rem 0;"><div class="container"><div class="grid-2"><div><h3>📘 MTD‑Ready Bookkeeping</h3><p>Daily posting, bank reconciliation, prepayments/accruals. Syncs with Xero, QuickBooks, Sage.</p><ul><li>✓ Invoice & bill management</li><li>✓ Bank reconciliation</li><li>✓ Management ledgers</li></ul></div><div><img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=500" style="border-radius: 24px;"></div></div><div class="flow-steps"><div class="step">📎 Client shares Hubdoc/Dext</div><div class="step">⚙️ Processing by junior accountant</div><div class="step">🔍 CA senior review</div><div class="step">📤 Delivery to your portal</div></div><div style="background: var(--accent-glow); padding: 1.5rem; border-radius: 28px;"><strong>QA Guarantee:</strong> Every entry reviewed by ACCA-qualified supervisor before final sign‑off.</div></div></div>
+  <div id="service-vat" class="section" style="padding: 4rem 0;"><div class="container"><div class="grid-2"><div><h3>📑 MTD VAT Returns</h3><p>Fully compliant digital linking, EC Sales, and partial exemption calculations.</p><ul><li>✓ VAT return preparation in Xero/QuickBooks</li><li>✓ Reconciliation of control accounts</li><li>✓ MTD submission via HMRC API</li></ul></div><div><img src="https://images.unsplash.com/photo-1554224154-26032ffc0c07?w=500" style="border-radius: 24px;"></div></div><div class="flow-steps"><div class="step">📎 Data extraction via Dext</div><div class="step">📊 VAT calculation & boxes</div><div class="step">✅ Partner review (UK focused)</div><div class="step">📨 Filed & acknowledgment provided</div></div><div style="background: var(--off-white); padding: 1.5rem; border-radius: 28px;"><strong>⚡ QA Guarantee:</strong> Every VAT return cross-checked by MTD specialists with CPD on HMRC updates.</div></div></div>
+  <div id="service-yearend" class="section-offwhite" style="padding: 4rem 0;"><div class="container"><div class="grid-2"><div><h3>📂 FRS 102 Year-End Accounts</h3><p>Statutory accounts, iXBRL tagging, disclosures, and seamless filing to Companies House.</p><ul><li>✓ Trial balance to final accounts</li><li>✓ Deferred tax & consolidation support</li><li>✓ Manager review & sign‑off ready</li></ul></div><div><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500" style="border-radius: 24px;"></div></div><div class="flow-steps"><div class="step">📁 Upload TB/Working papers</div><div class="step">📑 Draft statutory accounts</div><div class="step">🔎 Independent compliance review</div><div class="step">📨 Final pack + iXBRL</div></div><div class="pillar-card" style="background: var(--pure-white); border:1px solid var(--border-light);"><strong>✅ 100% FRS 102 compliant</strong>, signed by qualified CA.</div></div></div>
+  <div id="service-payroll" class="section" style="padding: 4rem 0;"><div class="container"><div class="grid-2"><div><h3>💰 PAYE, RTI & Auto‑enrolment</h3><p>Full payroll outsourcing: FPS/EPS submissions, pension uploads, holiday pay, and year‑end returns.</p><ul><li>✓ Monthly payroll processing</li><li>✓ P45, P60, P11D</li><li>✓ HMRC reporting</li></ul></div><div><img src="https://images.unsplash.com/photo-1554224155-8d04cb21ed6c?w=500" style="border-radius: 24px;"></div></div><div class="flow-steps"><div class="step">📄 Timesheets/variances</div><div class="step">🧮 Gross to net calculation</div><div class="step">📢 Pension enrolment & submission</div><div class="step">📬 RTI submission to HMRC</div></div></div></div>
+  <div id="service-selfassessment" class="section-offwhite" style="padding: 4rem 0;"><div class="container"><div class="grid-2"><div><h3>🧾 Self Assessment (SA100–SA108)</h3><p>High‑volume personal tax returns, property income, capital gains, and HMRC filing.</p><ul><li>✓ Data gathering & verification</li><li>✓ Tax computations</li><li>✓ Submission & client summary</li></ul></div><div><img src="https://images.unsplash.com/photo-1554224154-22dec7ec8818?w=500" style="border-radius: 24px;"></div></div><div class="flow-steps"><div class="step">🗂️ Data collection (P60, P11D)</div><div class="step">📑 Return preparation</div><div class="step">🔍 Senior review (CTA qualified)</div><div class="step">✅ HMRC submission & receipt</div></div></div></div>
 
-        window.addEventListener('scroll', () => {
-            const scrolled = window.scrollY;
-            const heroImg = document.querySelector('.hero-image');
-            if (heroImg) heroImg.style.transform = `scale(1.05) translateY(${scrolled * 0.1}px)`;
-        });
+  <!-- Security & GDPR page (Dedicated) -->
+  <section id="security" class="section-dark" style="background: var(--bg-dark);">
+    <div class="container"><div style="text-align: center;"><span class="badge">Bank‑grade security</span><h2 style="color:white;">GDPR & ISO 27001 fortress</h2></div>
+    <div class="grid-3" style="margin-top: 3rem;">
+      <div class="pillar-card"><h3>🛡️ Physical Security</h3><ul><li>Biometric access & 24/7 surveillance</li><li>No mobile phones on production floor</li><li>Paperless, shred‑on‑site policy</li></ul></div>
+      <div class="pillar-card"><h3>💻 IT Security</h3><ul><li>256‑bit AES encryption, VPN tunnels</li><li>Restricted USB ports, secure RDP</li><li>Multi‑factor authentication for all staff</li></ul></div>
+      <div class="pillar-card"><h3>⚖️ Data & Legal</h3><ul><li>Strict NDAs (individual & corporate)</li><li>UK GDPR adherence registered</li><li>Annual external audits</li></ul></div>
+    </div>
+    <div style="background: rgba(255,255,255,0.03); border-radius: 36px; padding: 2rem; margin-top: 3rem;">
+      <h3 style="color: white;">Secure Data Flow Diagram</h3>
+      <div class="flow-steps"><div class="step">1. Client portal / RDP access</div><div class="step">2. Encrypted transmission</div><div class="step">3. Processing inside secure VLAN</div><div class="step">4. Reviewed & returned encrypted</div></div>
+      <p style="color: #CBD5E1;">All data remains exclusively within UK‑compliant jurisdictions through signed DPA + SCCs.</p>
+    </div></div>
+  </section>
 
-        const catItems = document.querySelectorAll('.catalog-item');
-        const catImg = document.getElementById('catalog-img');
-        catItems.forEach(item => {
-            item.addEventListener('mouseenter', () => {
-                catItems.forEach(i => i.classList.remove('active'));
-                item.classList.add('active');
-                const newImageSrc = item.getAttribute('data-image');
-                if (catImg.src !== newImageSrc) {
-                    catImg.style.opacity = '0';
-                    setTimeout(() => {
-                        catImg.src = newImageSrc;
-                        catImg.style.opacity = '1';
-                    }, 300);
-                }
-            });
-        });
-    </script>
+  <!-- Pricing & Engagement Models -->
+  <section id="pricing" class="section"><div class="container"><div style="text-align:center"><span class="badge">Transparent models</span><h2>Flexible engagement for every firm</h2></div>
+  <div class="grid-3" style="margin-top: 3rem;">
+    <div class="service-card price-card"><h3>Pay‑As‑You‑Go</h3><div class="price-tag">£18<small style="font-weight:400;">/hr</small></div><ul><li>✓ No minimum commitment</li><li>✓ 48h turnaround</li><li>✓ Ideal for ad‑hoc tasks</li></ul><a href="#contact" class="btn-primary" style="background:#EFF3F8; color:#111;">Start trial</a></div>
+    <div class="service-card price-card" style="border: 2px solid var(--accent);"><div style="background: var(--accent); display:inline-block; padding:0.2rem 1rem; border-radius:30px; font-weight:700;">🌿 Most Popular</div><h3>Block Hours</h3><div class="price-tag">£14<small>/hr</small></div><p>Min. 40h/month • Dedicated AM • Slack access</p><a href="#contact" class="btn-primary">Claim 10h trial →</a></div>
+    <div class="service-card price-card"><h3>Full‑Time Equivalent</h3><div class="price-tag">£1,800<small>/mo</small></div><ul><li>✓ Named resource (CA/ACCA)</li><li>✓ Same‑day SLA</li><li>✓ Weekly performance reviews</li></ul><a href="#contact" class="btn-primary">Request FTE brochure</a></div>
+  </div>
+  <div style="background: var(--off-white); border-radius: 40px; padding: 2rem; margin-top: 3rem; text-align: center;"><h3>🔓 Zero risk: 10‑Hour Free Trial</h3><p>No credit card, no long-term lock. We’ll process live client work for 10 hours — secured under NDA — and prove our quality before you commit. Includes dedicated UK liaison.</p><a href="#contact" class="btn-primary">Reserve my trial</a></div>
+  </div></section>
+
+  <!-- Contact & Meeting Scheduler -->
+  <section id="contact" class="section-dark" style="background: var(--bg-dark);"><div class="container"><div class="contact-split">
+    <div class="form-side"><h3>Get your free trial</h3><form onsubmit="alert('Thank you — our UK team will reach within 2 hours to schedule discovery call and trial access.');return false;"><input type="text" placeholder="Full name" required><input type="email" placeholder="Work email" required><input type="text" placeholder="Practice name"><button class="btn-primary btn-block" style="background: var(--accent); width:100%;">Claim 10‑Hour Trial →</button></form></div>
+    <div class="cal-side"><h3>🗓️ Book a discovery call</h3><p>Speak to our UK desk manager directly (Zoom/Teams).</p><div style="background: white; border-radius: 24px; padding:1.5rem; text-align:center;"><span style="font-size:2rem;">📅</span><button class="btn-primary" style="margin-top:1rem;" onclick="alert('Calendly integration ready — you will be redirected to schedule a call.')">Open calendar →</button><p style="margin-top:1rem;">+44 20 1234 5678 | hello@accountrust.co.uk</p><p>📍 India HQ: Delhi & Jaipur • UK presence: London</p></div></div>
+  </div></div></section>
+
+  <!-- Final Full-Width CTA -->
+  <div style="background: var(--accent); padding: 4rem 2rem; text-align: center;"><h2 style="color: #0A0C12;">Ready to clear your backlog?</h2><a href="#contact" class="btn-primary" style="background: #0A0C12; color: var(--accent); margin-top: 1rem; display: inline-block;">Book a Discovery Call →</a></div>
+
+  <!-- Footer -->
+  <footer class="footer"><div class="container"><div class="grid-3" style="gap:2rem;"><div><h4>Accountrust</h4><p>Boutique UK accounting outsourcing. ISO 27001 & GDPR certified.</p></div><div><h4>Services</h4><p>Bookkeeping · VAT · Year‑end · Payroll · Self Assessment</p></div><div><h4>Trust centre</h4><p>Cyber Essentials, Data Processing Agreements, NDA</p></div></div><div style="margin-top: 2rem; border-top: 1px solid var(--border-dark); padding-top: 2rem; text-align: center;"><span>© 2025 Accountrust — Shadow Partner for UK Firms | MTD · FRS 102 · Companies House ready</span></div></div></footer>
+</main>
 </body>
-
 </html>
